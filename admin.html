@@ -55,6 +55,8 @@ function loadOrders() {
         <span>${time}</span>
       </div>
       <div>${o.customerName ? 'Customer: ' + o.customerName + '<br>' : ''}</div>
+      <div>${o.instructions ? 'Note: ' + o.instructions + '<br>' : ''}</div>
+      <div>${o.paymentMethod ? 'Payment: ' + o.paymentMethod.toUpperCase() + '<br>' : ''}</div>
       <div>${o.items.map(i => `${i.name} × ${i.qty} — ₹${i.price * i.qty}`).join('<br>')}</div>
       <div class="total">Total: ₹${o.total}</div>
       <div class="order-actions">
