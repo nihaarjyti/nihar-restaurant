@@ -3,26 +3,304 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111714">
 <title>Reception Dashboard - Nihar Restaurant</title>
-<link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="menu.js"></script>
 <script src="firebase-config.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f7f2;
+  color: #17211b;
+  padding-bottom: 40px;
+}
+
+header {
+  background: #111714;
+  color: white;
+  padding: 25px 20px 22px;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 29px;
+  letter-spacing: 1px;
+}
+
+.tagline {
+  color: #c6c8bd;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.live-dot {
+  color: #7bc47f;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.live-dot::before {
+  content: "● ";
+  animation: blink 1.2s infinite;
+}
+
+@keyframes blink { 50% { opacity: 0.2; } }
+
+.sound-btn {
+  background: #d9bd83;
+  color: #17251c;
+  border: none;
+  font-weight: bold;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.sound-btn.off {
+  background: #555;
+  color: #ddd;
+}
+
+/* Alarm banner */
+.alarm-banner {
+  display: none;
+  background: #c0392b;
+  color: white;
+  text-align: center;
+  padding: 18px 15px;
+  font-size: 18px;
+  font-weight: bold;
+  animation: alarmflash 0.7s infinite;
+}
+
+.alarm-banner.show { display: block; }
+
+@keyframes alarmflash {
+  0%, 100% { background: #c0392b; }
+  50% { background: #e74c3c; }
+}
+
+.alarm-banner button {
+  display: block;
+  margin: 12px auto 0;
+  background: white;
+  color: #c0392b;
+  border: none;
+  font-weight: bold;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+/* Stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 16px;
+}
+
+.stat {
+  background: white;
+  border-radius: 12px;
+  padding: 14px 8px;
+  text-align: center;
+  box-shadow: 0 3px 12px #00000009;
+}
+
+.stat b {
+  display: block;
+  font-size: 26px;
+  font-family: Georgia, serif;
+}
+
+.stat span { font-size: 11px; color: #737a71; }
+.stat.new b { color: #c0392b; }
+.stat.accepted b { color: #1d7a3d; }
+.stat.preparing b { color: #9a773d; }
+.stat.done b { color: #64845c; }
+
+/* Filters */
+.filters {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 16px 16px;
+}
+
+.filters button {
+  border: 1px solid #dedfd6;
+  background: white;
+  padding: 11px 19px;
+  border-radius: 25px;
+  white-space: nowrap;
+  color: #343b34;
+}
+
+.filters button.active {
+  background: #17251c;
+  color: white;
+  border-color: #17251c;
+}
+
+/* Order cards */
+.orders { padding: 0 16px; display: grid; gap: 14px; }
+
+.order-card {
+  background: white;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #00000009;
+  border-left: 6px solid #ccc;
+}
+
+.order-card.new { border-left-color: #c0392b; }
+.order-card.accepted { border-left-color: #1d7a3d; }
+.order-card.preparing { border-left-color: #9a773d; }
+.order-card.served { border-left-color: #2e86c1; }
+.order-card.done { border-left-color: #64845c; opacity: 0.75; }
+.order-card.rejected { border-left-color: #888; opacity: 0.65; }
+
+.order-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 14px 0;
+  gap: 8px;
+}
+
+.big-table {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.status {
+  font-size: 11px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 20px;
+  color: white;
+  white-space: nowrap;
+}
+
+.status.new { background: #c0392b; }
+.status.accepted { background: #1d7a3d; }
+.status.preparing { background: #9a773d; }
+.status.served { background: #2e86c1; }
+.status.done { background: #64845c; }
+.status.rejected { background: #888; }
+
+.order-time { font-size: 12px; color: #858b81; padding: 2px 14px 0; }
+
+.order-body { padding: 10px 14px; font-size: 14px; line-height: 1.7; }
+
+.order-body .note {
+  background: #fdf3d7;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.order-body .pay { color: #737a71; font-size: 13px; }
+
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 17px;
+  padding: 10px 14px;
+  border-top: 1px solid #eee;
+}
+
+.order-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+
+.order-actions button {
+  flex: 1;
+  border: none;
+  padding: 13px 8px;
+  border-radius: 9px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.btn-accept { background: #1d7a3d; color: white; }
+.btn-reject { background: #c0392b; color: white; }
+.btn-preparing { background: #9a773d; color: white; }
+.btn-served { background: #2e86c1; color: white; }
+.btn-done { background: #17251c; color: white; }
+
+.notice {
+  text-align: center;
+  color: #858b81;
+  padding: 30px 16px;
+  font-size: 14px;
+}
+
+.refresh-row { padding: 0 16px 16px; text-align: center; }
+.refresh-row button {
+  border: 1px solid #dedfd6;
+  background: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  color: #343b34;
+}
+</style>
 </head>
+
 <body>
-<div class="container">
-  <header>
-    <h1>📋 Reception Dashboard</h1>
-    <p class="subtitle">Live orders — table number ke saath. Naya order aate hi upar aa jayega + sound bajega.</p>
-    <label><input type="checkbox" id="soundToggle" checked> Naye order pe sound</label>
-    <button onclick="location.reload()">Refresh</button>
-  </header>
-  <div class="filters">
-    <button onclick="setFilter('all')" class="active">All Orders</button>
-    <button onclick="setFilter('new')">New Only</button>
+
+<header>
+  <div class="logo">NIHAR.</div>
+  <div class="tagline">RECEPTION DASHBOARD — LIVE ORDERS</div>
+  <div class="header-row">
+    <span class="live-dot">LIVE — naye order aate hi dikhenge</span>
+    <button id="soundBtn" class="sound-btn off" onclick="enableSound()">🔔 Sound On Karo</button>
   </div>
-  <div id="ordersList"><p>Orders load ho rahe hain... Firebase connect hone ka wait karo.</p></div>
+</header>
+
+<div id="alarmBanner" class="alarm-banner">
+  🔔 NAYA ORDER AAYA HAI! <span id="alarmTable"></span>
+  <button onclick="stopAlarm()">Alarm Band Karo</button>
+</div>
+
+<div class="stats">
+  <div class="stat new"><b id="countNew">0</b><span>New</span></div>
+  <div class="stat accepted"><b id="countAccepted">0</b><span>Accepted</span></div>
+  <div class="stat preparing"><b id="countPreparing">0</b><span>Preparing</span></div>
+  <div class="stat done"><b id="countDone">0</b><span>Done</span></div>
+</div>
+
+<div class="filters">
+  <button class="active" onclick="setFilter('all', this)">All Orders</button>
+  <button onclick="setFilter('new', this)">🔴 New</button>
+  <button onclick="setFilter('accepted', this)">✅ Accepted</button>
+  <button onclick="setFilter('rejected', this)">❌ Rejected</button>
+</div>
+
+<div id="ordersList" class="orders">
+  <p class="notice">Orders load ho rahe hain... Firebase connect hone ka wait karo.</p>
+</div>
+
+<div class="refresh-row">
+  <button onclick="location.reload()">↻ Refresh</button>
 </div>
 
 <audio id="ding" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
@@ -31,60 +309,157 @@
 let filter = 'all';
 let seenCount = 0;
 let firstLoad = true;
+let allOrders = [];
+let soundOn = false;
+let audioCtx = null;
+let alarmTimer = null;
 
-function setFilter(f) {
+function setFilter(f, btn) {
   filter = f;
-  document.querySelectorAll('.filters button').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase().includes(f === 'all' ? 'all' : 'new')));
+  document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
   loadOrders();
 }
 
-let allOrders = [];
+function enableSound() {
+  soundOn = true;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    playBeep();
+  } catch (e) {}
+  const btn = document.getElementById('soundBtn');
+  btn.textContent = '🔔 Sound On Hai';
+  btn.classList.remove('off');
+  alert('Sound on ho gaya — naya order aate hi alarm bajega.');
+}
+
+function playBeep() {
+  if (!soundOn) return;
+  try {
+    const ding = document.getElementById('ding');
+    ding.currentTime = 0;
+    ding.play().catch(function(){});
+  } catch (e) {}
+  try {
+    if (!audioCtx) return;
+    [0, 0.35, 0.7].forEach(function(delay) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 880;
+      g.gain.value = 0.25;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + delay);
+      o.stop(audioCtx.currentTime + delay + 0.3);
+    });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+}
+
+function startAlarm(tableNo) {
+  document.getElementById('alarmTable').textContent = 'Table ' + tableNo;
+  document.getElementById('alarmBanner').classList.add('show');
+  document.title = '🔔 NAYA ORDER — Table ' + tableNo;
+  playBeep();
+  if (alarmTimer) clearInterval(alarmTimer);
+  alarmTimer = setInterval(playBeep, 2500);
+}
+
+function stopAlarm() {
+  document.getElementById('alarmBanner').classList.remove('show');
+  document.title = 'Reception Dashboard - Nihar Restaurant';
+  if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
+}
+
 function loadOrders() {
   const list = document.getElementById('ordersList');
-  const shown = allOrders.filter(o => filter === 'all' || o.status === 'new');
-  if (!shown.length) { list.innerHTML = '<p class="notice">Abhi koi order nahi hai.</p>'; return; }
+  const shown = allOrders.filter(function(o) {
+    if (filter === 'all') return true;
+    return o.status === filter;
+  });
+  if (!shown.length) {
+    list.innerHTML = '<p class="notice">Abhi koi order nahi hai.</p>';
+    return;
+  }
   list.innerHTML = '';
-  shown.forEach(o => {
+  shown.forEach(function(o) {
     const div = document.createElement('div');
     div.className = 'order-card ' + o.status;
-    const time = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '—';
-    div.innerHTML = `
-      <div class="order-head">
-        <span class="big-table">Table ${o.tableNo}</span>
-        <span class="status">${o.status.toUpperCase()}</span>
-        <span>${time}</span>
-      </div>
-      <div>${o.customerName ? 'Customer: ' + o.customerName + '<br>' : ''}</div>
-      <div>${o.instructions ? 'Note: ' + o.instructions + '<br>' : ''}</div>
-      <div>${o.paymentMethod ? 'Payment: ' + o.paymentMethod.toUpperCase() + '<br>' : ''}</div>
-      <div>${o.items.map(i => `${i.name} × ${i.qty} — ₹${i.price * i.qty}`).join('<br>')}</div>
-      <div class="total">Total: ₹${o.total}</div>
-      <div class="order-actions">
-        <button onclick="updateStatus('${o.id}','preparing')">Preparing</button>
-        <button onclick="updateStatus('${o.id}','served')">Served ✅</button>
-        <button onclick="updateStatus('${o.id}','done')">Done</button>
-      </div>`;
+    const time = o.createdAt && o.createdAt.toDate
+      ? o.createdAt.toDate().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit'})
+      : '—';
+    const itemsHtml = o.items.map(function(i) {
+      return i.name + ' × ' + i.qty + ' — ₹' + (i.price * i.qty);
+    }).join('<br>');
+
+    let actions = '';
+    if (o.status === 'new') {
+      actions = '<button class="btn-accept" onclick="updateStatus(\'' + o.id + '\',\'accepted\')">✅ Accept</button>' +
+                '<button class="btn-reject" onclick="rejectOrder(\'' + o.id + '\')">❌ Reject</button>';
+    } else if (o.status === 'accepted') {
+      actions = '<button class="btn-preparing" onclick="updateStatus(\'' + o.id + '\',\'preparing\')">👨‍🍳 Preparing</button>';
+    } else if (o.status === 'preparing') {
+      actions = '<button class="btn-served" onclick="updateStatus(\'' + o.id + '\',\'served\')">🍽️ Served</button>';
+    } else if (o.status === 'served') {
+      actions = '<button class="btn-done" onclick="updateStatus(\'' + o.id + '\',\'done\')">✔ Done</button>';
+    }
+
+    div.innerHTML =
+      '<div class="order-head">' +
+        '<span class="big-table">Table ' + o.tableNo + '</span>' +
+        '<span class="status ' + o.status + '">' + o.status.toUpperCase() + '</span>' +
+      '</div>' +
+      '<div class="order-time">' + time + (o.customerName ? ' • ' + o.customerName : '') + '</div>' +
+      '<div class="order-body">' +
+        itemsHtml +
+        (o.instructions ? '<div class="note">📝 Note: ' + o.instructions + '</div>' : '') +
+        (o.paymentMethod ? '<div class="pay">Payment: ' + o.paymentMethod.toUpperCase() + '</div>' : '') +
+      '</div>' +
+      '<div class="order-total"><span>Total</span><span>₹' + o.total + '</span></div>' +
+      (actions ? '<div class="order-actions">' + actions + '</div>' : '');
     list.appendChild(div);
   });
 }
 
-async function updateStatus(id, status) {
-  await db.collection('orders').doc(id).update({ status });
+function updateCounts() {
+  const count = function(s) { return allOrders.filter(function(o) { return o.status === s; }).length; };
+  document.getElementById('countNew').textContent = count('new');
+  document.getElementById('countAccepted').textContent = count('accepted');
+  document.getElementById('countPreparing').textContent = count('preparing');
+  document.getElementById('countDone').textContent = count('done');
 }
 
-// Live listener - naya order aate hi list update
-db.collection('orders').orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
-  allOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  if (!firstLoad && allOrders.length > seenCount && document.getElementById('soundToggle').checked) {
-    document.getElementById('ding').play().catch(()=>{});
-    if (navigator.vibrate) navigator.vibrate(300);
+async function updateStatus(id, status) {
+  try {
+    await db.collection('orders').doc(id).update({ status: status });
+    if (status !== 'new') stopAlarm();
+  } catch (e) {
+    alert('Update nahi hua: ' + e.message);
   }
-  seenCount = allOrders.length;
-  firstLoad = false;
+}
+
+async function rejectOrder(id) {
+  if (!confirm('Is order ko reject kar dein? Customer ko batana padega.')) return;
+  await updateStatus(id, 'rejected');
+}
+
+// Live listener - naya order aate hi list update + alarm
+db.collection('orders').orderBy('createdAt', 'desc').limit(50).onSnapshot(function(snap) {
+  const before = allOrders.length;
+  allOrders = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+  updateCounts();
   loadOrders();
-}, err => {
-  document.getElementById('ordersList').innerHTML = '<p class="notice">Firebase error: ' + err.message + '<br>firebase-config.js check karo aur Firestore Database create karo.</p>';
+  if (!firstLoad && allOrders.length > before) {
+    const newest = allOrders[0];
+    if (newest && newest.status === 'new') startAlarm(newest.tableNo);
+  }
+  firstLoad = false;
+}, function(err) {
+  document.getElementById('ordersList').innerHTML =
+    '<p class="notice">Firebase error: ' + err.message + '<br>firebase-config.js check karo aur Firestore Database create karo.</p>';
 });
 </script>
+
 </body>
 </html>
