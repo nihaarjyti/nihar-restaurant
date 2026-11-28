@@ -1,36 +1,36 @@
 # Nihar Restaurant — QR Ordering (Acode + GitHub + Firebase)
 
-Customer table QR scan kare → menu khule → order kare → Reception Dashboard (`admin.html`) pe live order aaye table number ke saath.
+A customer scans the table QR code → the menu opens → they place an order → the live order appears on the Reception Dashboard (`admin.html`) with the table number.
 
 ## Files
 - `index.html` — Customer menu + order page (?table=1)
-- `admin.html` — Reception dashboard, live orders, sound on new order
-- `qr.html` — Har table ke liye QR banao + print karo
-- `menu.js` — Menu yahi se badlo (naam, price, category)
-- `firebase-config.js` — Firebase config yaha paste karo
+- `admin.html` — Reception dashboard, live orders, alarm on new orders, Accept/Reject, login (ID `admin`, password `nihar123` — change these in `admin.html`)
+- `qr.html` — Generate + print a QR code for every table
+- `menu.js` — Edit the menu here (name, price, category). This is the only place you need to edit.
+- `firebase-config.js` — Firebase config
 - `firestore.rules` — Firestore rules
 - `style.css` — Design
 
 ## Step 1 — Firebase (nihar-restaurant)
-1. Firebase Console > project `nihar-restaurant` kholo
-2. Build > Firestore Database > Create database > Start in test mode
-3. Project Settings > Your apps > Web app (</>) banao > firebaseConfig copy karo
-4. `firebase-config.js` me paste karo (apiKey, senderId, appId)
-5. Firestore Rules me `firestore.rules` wala code paste karo, Publish karo
+1. Open the Firebase Console > project `nihar-restaurant`
+2. Build > Firestore Database > Create database > Start in production mode, location asia-south1 (Mumbai)
+3. Project Settings > Your apps > Web app (</>) > copy the firebaseConfig
+4. Paste it into `firebase-config.js` (apiKey, senderId, appId)
+5. Paste the code from `firestore.rules` into Firestore Rules and Publish it
 
 ## Step 2 — GitHub
 Repo name: `nihar-restaurant`
-Is folder ke saare files GitHub repo me push karo. Acode me GitHub se clone karke kholo, edit karo.
+Push all the files in this folder to the GitHub repo. In Acode, clone the repo from GitHub and open it to edit.
 
 ## Step 3 — Hosting (free)
-Firebase Hosting ya GitHub Pages pe deploy karo. Hosting link milega jaise:
-`https://nihar-restaurant.web.app/`
-Fir `qr.html` me wahi link dalo, QR banao, print karke har table pe chipka do.
+Deployed on GitHub Pages (main branch, root). The live site is:
+`https://nihaarjyti.github.io/nihar-restaurant/`
+Open `qr.html`, check that the link matches, generate the QR codes, print them and stick one on every table.
 
-## Acode me kaise chalaye
-Acode > Open folder > ye project folder kholo > `index.html` preview karo.
-Menu badalna ho to sirf `menu.js` edit karo.
+## How to use it in Acode
+Acode > Open folder > open this project folder > preview `index.html`.
+To change the menu, edit only `menu.js`.
 
-## Test karne ka tareeka
-1. `index.html?table=3` kholo, ek item order karo
-2. `admin.html` kholo — Table 3 ka order turant dikhna chahiye
+## How to test
+1. Open `index.html?table=3`, order one item
+2. Open `admin.html`, log in — the Table 3 order should appear right away

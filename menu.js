@@ -1,7 +1,7 @@
-// MENU - yahi se menu badlo. Acode me edit karo, save karte hi menu update ho jayega.
-// Naam, price (Rs), category aur veg/non-veg yaha se badlo. Naya item add karne ke liye ek line copy karo.
-// NOTE: customer menu (index.html) me dishes inline hain — naya item dono jagah add karo
-// taaki menu aur admin ek jaise rahein. Images Unsplash se hain.
+// MENU - edit the menu here. Edit in Acode; the menu updates as soon as you save.
+// Change the name, price (Rs), category and veg/non-veg here. To add a new item, copy one line.
+// NOTE: the customer menu (index.html) reads its dishes from here,
+// so this is the only place you need to edit. Images are from Unsplash.
 
 const MENU = [
   { id: 1, name: "Chicken Burger", price: 149, category: "Non-Veg", veg: false, desc: "Juicy chicken burger", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500" },
@@ -13,4 +13,4 @@ const MENU = [
 ];
 
 const RESTAURANT_NAME = "Nihar Restaurant";
-const TABLE_COUNT = 10; // Kitne tables hain - yaha number badlo
+const TABLE_COUNT = 10; // How many tables there are - change the number here

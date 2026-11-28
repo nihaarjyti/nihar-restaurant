@@ -508,7 +508,7 @@ async function placeOrder() {
 
   const btn = document.querySelector(".checkout");
   btn.disabled = true;
-  btn.textContent = "Bhej rahe hain...";
+  btn.textContent = "Sending...";
 
   try {
     await db.collection("orders").add({
@@ -524,9 +524,9 @@ async function placeOrder() {
     cart = {};
     updateCart();
     closeCart();
-    alert("✅ Order mil gaya! Table " + table + " — reception pe notification aa gaya hai.");
+    alert("✅ Order received! Table " + table + " — the reception has been notified.");
   } catch (e) {
-    alert("Order nahi gaya: " + e.message);
+    alert("Order failed: " + e.message);
   }
 
   btn.disabled = false;

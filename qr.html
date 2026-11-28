@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,15 +11,15 @@
 <body>
 <div class="container">
   <header><h1>📱 Table QR Codes</h1>
-  <p class="subtitle">Har table ke liye QR print karo aur table pe chipka do. Customer scan karega to usi table ka menu khul jayega.</p></header>
-  <label>Website link (Firebase Hosting ke baad yaha apna link dalo):</label>
-  <input id="baseUrl" type="text" value="https://nihar-restaurant.web.app/" style="width:100%;padding:10px;margin:8px 0">
-  <label>Kitne tables:</label>
+  <p class="subtitle">Print a QR code for every table and stick it on the table. When a customer scans it, the menu for that table will open.</p></header>
+  <label>Website link:</label>
+  <input id="baseUrl" type="text" value="https://nihaarjyti.github.io/nihar-restaurant/" style="width:100%;padding:10px;margin:8px 0">
+  <label>Number of tables:</label>
   <input id="tableCount" type="number" value="10" style="width:80px;padding:8px">
-  <button onclick="generate()">QR Banao</button>
-  <button onclick="window.print()">Print Karo</button>
+  <button onclick="generate()">Generate QR</button>
+  <button onclick="window.print()">Print</button>
   <div id="qrGrid" class="qr-grid"></div>
-  <p class="notice">Note: Pehle Firebase Hosting pe deploy karo, fir upar wala link apna asli hosting link se badlo, fir QR dobara banao. Tabhi scan karne pe menu khulega.</p>
+  <p class="notice">Note: The link above is the live website address. If it ever changes, update it here and generate the QR codes again.</p>
 </div>
 <script>
 function generate() {
@@ -30,7 +30,7 @@ function generate() {
   for (let i = 1; i <= count; i++) {
     const card = document.createElement('div');
     card.className = 'qr-card';
-    card.innerHTML = `<h3>Table ${i}</h3><div id="qr${i}"></div><p>Scan karke menu dekho</p><small>Nihar Restaurant</small>`;
+    card.innerHTML = `<h3>Table ${i}</h3><div id="qr${i}"></div><p>Scan to see the menu</p><small>Nihar Restaurant</small>`;
     grid.appendChild(card);
     new QRCode(document.getElementById('qr' + i), { text: base + '/?table=' + i, width: 180, height: 180 });
   }

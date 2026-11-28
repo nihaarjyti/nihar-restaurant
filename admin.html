@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -325,7 +325,7 @@ header {
 <div id="loginScreen" class="login-screen">
   <div class="login-box">
     <div class="logo">NIHAR.</div>
-    <p>Reception Login — sirf staff ke liye</p>
+    <p>Reception Login — staff only</p>
     <input id="adminId" type="text" placeholder="Login ID" autocomplete="username">
     <input id="adminPass" type="password" placeholder="Password" autocomplete="current-password">
     <button onclick="doLogin()">Login →</button>
@@ -339,15 +339,15 @@ header {
   <div class="logo">NIHAR.</div>
   <div class="tagline">RECEPTION DASHBOARD — LIVE ORDERS</div>
   <div class="header-row">
-    <span class="live-dot">LIVE — naye order aate hi dikhenge</span>
-    <button id="soundBtn" class="sound-btn off" onclick="enableSound()">🔔 Sound On Karo</button>
+    <span class="live-dot">LIVE — new orders appear here instantly</span>
+    <button id="soundBtn" class="sound-btn off" onclick="enableSound()">🔔 Turn Sound On</button>
     <button class="logout-btn" onclick="logout()">Logout</button>
   </div>
 </header>
 
 <div id="alarmBanner" class="alarm-banner">
-  🔔 NAYA ORDER AAYA HAI! <span id="alarmTable"></span>
-  <button onclick="stopAlarm()">Alarm Band Karo</button>
+  🔔 NEW ORDER ARRIVED! <span id="alarmTable"></span>
+  <button onclick="stopAlarm()">Stop Alarm</button>
 </div>
 
 <div class="stats">
@@ -365,7 +365,7 @@ header {
 </div>
 
 <div id="ordersList" class="orders">
-  <p class="notice">Orders load ho rahe hain... Firebase connect hone ka wait karo.</p>
+  <p class="notice">Loading orders... Please wait while Firebase connects.</p>
 </div>
 
 <div class="refresh-row">
@@ -378,9 +378,9 @@ header {
 
 <script>
 // ---- Reception login ----
-// ID aur password yahi se badlo. Dhyaan rahe: ye site GitHub Pages (public repo)
-// par hai, isliye ye password code me dikhta hai — ye sirf ek basic lock hai,
-// bank-level security nahi. Asli secure login ke liye Firebase Auth lagana padega.
+// Change the ID and password here. Note: this site is on GitHub Pages (a public repo),
+// so this password is visible in the code — it is only a basic lock,
+// not bank-level security. For a truly secure login, Firebase Auth is needed.
 const ADMIN_ID = "admin";
 const ADMIN_PASS = "nihar123";
 
@@ -402,7 +402,7 @@ function doLogin() {
     document.getElementById("loginError").textContent = "";
     checkAuth();
   } else {
-    document.getElementById("loginError").textContent = "❌ Galat ID ya password. Dobara try karo.";
+    document.getElementById("loginError").textContent = "❌ Wrong ID or password. Please try again.";
   }
 }
 
@@ -443,9 +443,9 @@ function enableSound() {
     playBeep();
   } catch (e) {}
   const btn = document.getElementById('soundBtn');
-  btn.textContent = '🔔 Sound On Hai';
+  btn.textContent = '🔔 Sound Is On';
   btn.classList.remove('off');
-  alert('Sound on ho gaya — naya order aate hi alarm bajega.');
+  alert('Sound is on — the alarm will ring when a new order arrives.');
 }
 
 function playBeep() {
@@ -474,7 +474,7 @@ function playBeep() {
 function startAlarm(tableNo) {
   document.getElementById('alarmTable').textContent = 'Table ' + tableNo;
   document.getElementById('alarmBanner').classList.add('show');
-  document.title = '🔔 NAYA ORDER — Table ' + tableNo;
+  document.title = '🔔 NEW ORDER — Table ' + tableNo;
   playBeep();
   if (alarmTimer) clearInterval(alarmTimer);
   alarmTimer = setInterval(playBeep, 2500);
@@ -493,7 +493,7 @@ function loadOrders() {
     return o.status === filter;
   });
   if (!shown.length) {
-    list.innerHTML = '<p class="notice">Abhi koi order nahi hai.</p>';
+    list.innerHTML = '<p class="notice">No orders yet.</p>';
     return;
   }
   list.innerHTML = '';
@@ -549,12 +549,12 @@ async function updateStatus(id, status) {
     await db.collection('orders').doc(id).update({ status: status });
     if (status !== 'new') stopAlarm();
   } catch (e) {
-    alert('Update nahi hua: ' + e.message);
+    alert('Could not update: ' + e.message);
   }
 }
 
 async function rejectOrder(id) {
-  if (!confirm('Is order ko reject kar dein? Customer ko batana padega.')) return;
+  if (!confirm('Reject this order? The customer will need to be informed.')) return;
   await updateStatus(id, 'rejected');
 }
 
@@ -571,7 +571,7 @@ db.collection('orders').orderBy('createdAt', 'desc').limit(50).onSnapshot(functi
   firstLoad = false;
 }, function(err) {
   document.getElementById('ordersList').innerHTML =
-    '<p class="notice">Firebase error: ' + err.message + '<br>firebase-config.js check karo aur Firestore Database create karo.</p>';
+    '<p class="notice">Firebase error: ' + err.message + '<br>Check firebase-config.js and make sure the Firestore Database is created.</p>';
 });
 </script>
 
