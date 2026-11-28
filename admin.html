@@ -317,6 +317,95 @@ header {
 }
 
 .login-error { color: #c0392b; font-size: 13px; margin-top: 12px; min-height: 16px; }
+
+/* Print bill */
+.btn-bill {
+  width: 100%;
+  background: white;
+  border: 1px solid #ddd;
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: bold;
+  font-size: 14px;
+  color: #17251c;
+}
+
+.bill-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.bill-modal.show { display: flex; }
+
+.bill {
+  background: white;
+  width: 100%;
+  max-width: 340px;
+  padding: 24px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.bill h2 { font-family: Georgia, serif; text-align: center; }
+
+.bill-center {
+  text-align: center;
+  color: #737a71;
+  font-size: 12px;
+  margin: 6px 0 14px;
+  line-height: 1.6;
+}
+
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dashed #ddd;
+}
+
+.bill-total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 18px;
+  padding-top: 12px;
+}
+
+.bill-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+.bill-actions button {
+  flex: 1;
+  padding: 13px;
+  border-radius: 9px;
+  font-weight: bold;
+  border: none;
+  font-size: 14px;
+}
+
+.bill-actions .btn-print { background: #17251c; color: white; }
+.bill-actions .btn-close-bill { background: white; border: 1px solid #ddd; color: #17251c; }
+
+@media print {
+  body * { visibility: hidden; }
+  #billModal, #billModal * { visibility: visible; }
+  #billModal {
+    position: absolute;
+    inset: 0;
+    background: white;
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0;
+  }
+  .bill { box-shadow: none; max-width: 100%; border-radius: 0; }
+  .bill-actions { display: none !important; }
+}
 </style>
 </head>
 
@@ -372,6 +461,16 @@ header {
   <button onclick="location.reload()">↻ Refresh</button>
 </div>
 
+</div>
+
+<div id="billModal" class="bill-modal">
+  <div class="bill">
+    <div id="billContent"></div>
+    <div class="bill-actions">
+      <button class="btn-print" onclick="window.print()">🖨️ Print</button>
+      <button class="btn-close-bill" onclick="closeBill()">Close</button>
+    </div>
+  </div>
 </div>
 
 <audio id="ding" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
@@ -531,7 +630,8 @@ function loadOrders() {
         (o.paymentMethod ? '<div class="pay">Payment: ' + o.paymentMethod.toUpperCase() + '</div>' : '') +
       '</div>' +
       '<div class="order-total"><span>Total</span><span>₹' + o.total + '</span></div>' +
-      (actions ? '<div class="order-actions">' + actions + '</div>' : '');
+      (actions ? '<div class="order-actions">' + actions + '</div>' : '') +
+      '<div style="padding: 0 14px 14px;"><button class="btn-bill" onclick="printBill(\'' + o.id + '\')">🖨️ Print Bill</button></div>';
     list.appendChild(div);
   });
 }
@@ -558,7 +658,28 @@ async function rejectOrder(id) {
   await updateStatus(id, 'rejected');
 }
 
-// Live listener - naya order aate hi list update + alarm
+function printBill(id) {
+  const o = allOrders.find(function(x) { return x.id === id; });
+  if (!o) return;
+  const time = o.createdAt && o.createdAt.toDate
+    ? o.createdAt.toDate().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '';
+  const rows = o.items.map(function(i) {
+    return '<div class="bill-row"><span>' + i.name + ' × ' + i.qty + '</span><span>₹' + (i.price * i.qty) + '</span></div>';
+  }).join('');
+  document.getElementById('billContent').innerHTML =
+    '<h2>NIHAR.</h2><div class="bill-center">A GOOD FOOD. A GOOD MOOD.<br>Table ' + o.tableNo + ' • ' + time + '</div>' +
+    rows +
+    '<div class="bill-total"><span>Total</span><span>₹' + o.total + '</span></div>' +
+    '<div class="bill-center">Payment: ' + (o.paymentMethod ? o.paymentMethod.toUpperCase() : 'CASH') + '<br>Thank you for choosing Nihar Restaurant!</div>';
+  document.getElementById('billModal').classList.add('show');
+}
+
+function closeBill() {
+  document.getElementById('billModal').classList.remove('show');
+}
+
+// Live listener - list updates + alarm when a new order arrives
 db.collection('orders').orderBy('createdAt', 'desc').limit(50).onSnapshot(function(snap) {
   const before = allOrders.length;
   allOrders = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });

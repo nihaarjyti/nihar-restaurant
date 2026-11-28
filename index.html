@@ -299,6 +299,135 @@ header {
   font-size: 25px;
 }
 
+/* Order success animation */
+.success-overlay {
+  position: fixed;
+  inset: 0;
+  background: #111714ee;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.success-box {
+  background: white;
+  border-radius: 20px;
+  padding: 35px 25px;
+  text-align: center;
+  max-width: 340px;
+  width: 100%;
+  animation: popIn .45s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.checkmark {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #1d7a3d;
+  color: white;
+  font-size: 44px;
+  line-height: 84px;
+  margin: 0 auto 18px;
+  animation: checkPop .5s ease .1s both;
+}
+
+@keyframes checkPop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+.success-box h2 {
+  font-family: Georgia, serif;
+  margin-bottom: 10px;
+}
+
+.success-box p {
+  color: #737a71;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.success-box button {
+  width: 100%;
+  background: #17251c;
+  color: white;
+  border: none;
+  padding: 15px;
+  border-radius: 9px;
+  margin-top: 14px;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.success-box .success-secondary {
+  background: white;
+  color: #17251c;
+  border: 1px solid #ddd;
+}
+
+/* Live order tracking */
+.track-panel {
+  background: white;
+  border-radius: 13px;
+  margin: 16px;
+  padding: 18px;
+  box-shadow: 0 3px 12px #00000009;
+}
+
+.track-panel h3 {
+  font-family: Georgia, serif;
+  margin-bottom: 12px;
+}
+
+.track-status {
+  font-size: 18px;
+  font-weight: bold;
+  color: #1d7a3d;
+  margin-bottom: 14px;
+}
+
+.track-steps {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.track-step {
+  flex: 1;
+  min-width: 80px;
+  text-align: center;
+  font-size: 11px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: #f0f0ea;
+  color: #858b81;
+}
+
+.track-step.active {
+  background: #1d7a3d;
+  color: white;
+  font-weight: bold;
+}
+
+.track-step.rejected {
+  background: #c0392b;
+  color: white;
+  font-weight: bold;
+}
+
+.track-detail {
+  color: #737a71;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
 footer {
   text-align: center;
   padding: 25px;
@@ -336,6 +465,19 @@ footer {
 <h2 class="section-title">Popular Dishes</h2>
 
 <div class="menu" id="menu"></div>
+
+<div id="trackPanel" class="track-panel" style="display:none">
+  <h3>Live Order Status</h3>
+  <div id="trackStatus" class="track-status">Order Received</div>
+  <div class="track-steps">
+    <div class="track-step" data-step="new">✓ Received</div>
+    <div class="track-step" data-step="accepted">Accepted</div>
+    <div class="track-step" data-step="preparing">Preparing</div>
+    <div class="track-step" data-step="served">Served</div>
+    <div class="track-step" data-step="done">Done</div>
+  </div>
+  <p id="trackDetail" class="track-detail"></p>
+</div>
 
 <footer>
   Thank you for choosing Nihar Restaurant ❤️
@@ -382,6 +524,16 @@ footer {
     <button class="checkout" onclick="placeOrder()">
       Place Order
     </button>
+  </div>
+</div>
+
+<div id="successOverlay" class="success-overlay">
+  <div class="success-box">
+    <div class="checkmark">✓</div>
+    <h2>Order Placed!</h2>
+    <p id="successText"></p>
+    <button onclick="closeSuccess()">Track My Order</button>
+    <button class="success-secondary" onclick="closeSuccess()">Back to Menu</button>
   </div>
 </div>
 
@@ -511,7 +663,7 @@ async function placeOrder() {
   btn.textContent = "Sending...";
 
   try {
-    await db.collection("orders").add({
+    const orderRef = await db.collection("orders").add({
       tableNo: Number(table),
       items,
       total,
@@ -524,13 +676,58 @@ async function placeOrder() {
     cart = {};
     updateCart();
     closeCart();
-    alert("✅ Order received! Table " + table + " — the reception has been notified.");
+    showOrderSuccess(orderRef.id, Number(table), total, items);
   } catch (e) {
     alert("Order failed: " + e.message);
   }
 
   btn.disabled = false;
   btn.textContent = "Place Order";
+}
+
+let trackUnsubscribe = null;
+
+function showOrderSuccess(orderId, tableNo, total, items) {
+  const names = items.map(function(i) { return i.name + ' × ' + i.qty; }).join(', ');
+  document.getElementById('successText').innerHTML =
+    'Table ' + tableNo + ' • Total ₹' + total + '<br>' + names +
+    '<br>The kitchen has received your order.';
+  document.getElementById('successOverlay').style.display = 'flex';
+  startTracking(orderId, tableNo, total);
+}
+
+function closeSuccess() {
+  document.getElementById('successOverlay').style.display = 'none';
+  const panel = document.getElementById('trackPanel');
+  if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function startTracking(orderId, tableNo, total) {
+  if (trackUnsubscribe) trackUnsubscribe();
+  document.getElementById('trackPanel').style.display = 'block';
+  document.getElementById('trackDetail').textContent = 'Table ' + tableNo + ' • Total ₹' + total;
+  updateTracking('new');
+  trackUnsubscribe = db.collection('orders').doc(orderId).onSnapshot(function(doc) {
+    if (!doc.exists) return;
+    updateTracking(doc.data().status || 'new');
+  });
+}
+
+function updateTracking(status) {
+  const labels = { new: 'Order Received', accepted: 'Accepted', preparing: 'Preparing', served: 'Served', done: 'Done', rejected: 'Rejected' };
+  const el = document.getElementById('trackStatus');
+  el.textContent = labels[status] || status;
+  el.style.color = status === 'rejected' ? '#c0392b' : '#1d7a3d';
+  const order = ['new', 'accepted', 'preparing', 'served', 'done'];
+  document.querySelectorAll('.track-step').forEach(function(step) {
+    step.classList.remove('active', 'rejected');
+    const s = step.getAttribute('data-step');
+    if (status === 'rejected') {
+      if (s === 'new') step.classList.add('rejected');
+    } else if (order.indexOf(s) <= order.indexOf(status)) {
+      step.classList.add('active');
+    }
+  });
 }
 
 const params = new URLSearchParams(location.search);
