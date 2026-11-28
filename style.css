@@ -1,0 +1,25 @@
+*{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#fff8f0;color:#222}
+.container{max-width:720px;margin:0 auto;padding:16px}
+header h1{margin:6px 0} .subtitle{color:#666;margin-top:0}
+.table-badge{background:#ff6b00;color:#fff;display:inline-block;padding:8px 14px;border-radius:20px;font-weight:700}
+.notice{background:#fff3cd;border:1px solid #ffe08a;padding:12px;border-radius:10px;margin:12px 0}
+.table-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.table-picker button,.filters button,button{padding:10px 14px;border:1px solid #ddd;background:#fff;border-radius:10px;cursor:pointer;font-size:15px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filters button.active{background:#111;color:#fff}
+.menu-item{display:flex;justify-content:space-between;gap:12px;background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.menu-item p{margin:4px 0;color:#666;font-size:14px} .price{font-weight:700;color:#0a7a2e}
+.qty{display:flex;align-items:center;gap:10px} .qty button{width:36px;height:36px;font-size:20px;padding:0}
+.cart{position:sticky;bottom:10px;background:#111;color:#fff;border-radius:14px;padding:14px;margin-top:16px}
+.cart-row{display:flex;justify-content:space-between;padding:4px 0}
+.total{font-weight:800;margin:10px 0} .cart input{width:100%;padding:10px;border-radius:8px;border:0;margin-bottom:10px}
+#orderBtn{width:100%;background:#ff6b00;color:#fff;border:0;font-weight:700}
+.success{color:#7dff9a}
+.order-card{background:#fff;border:2px solid #eee;border-left:8px solid #ff6b00;border-radius:12px;padding:14px;margin:12px 0}
+.order-card.new{border-left-color:#e11d48;background:#fff1f2}
+.order-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.big-table{font-size:28px;font-weight:900} .status{background:#111;color:#fff;padding:4px 8px;border-radius:6px;font-size:12px}
+.order-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.qr-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.qr-card{border:1px solid #ddd;border-radius:12px;padding:16px;text-align:center;background:#fff}
+@media print{.container{max-width:100%} button,.filters{display:none}}

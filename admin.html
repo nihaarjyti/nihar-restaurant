@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reception Dashboard - Nihar Restaurant</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="menu.js"></script>
+<script src="firebase-config.js"></script>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📋 Reception Dashboard</h1>
+    <p class="subtitle">Live orders — table number ke saath. Naya order aate hi upar aa jayega + sound bajega.</p>
+    <label><input type="checkbox" id="soundToggle" checked> Naye order pe sound</label>
+    <button onclick="location.reload()">Refresh</button>
+  </header>
+  <div class="filters">
+    <button onclick="setFilter('all')" class="active">All Orders</button>
+    <button onclick="setFilter('new')">New Only</button>
+  </div>
+  <div id="ordersList"><p>Orders load ho rahe hain... Firebase connect hone ka wait karo.</p></div>
+</div>
+
+<audio id="ding" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+<script>
+let filter = 'all';
+let seenCount = 0;
+let firstLoad = true;
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('.filters button').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase().includes(f === 'all' ? 'all' : 'new')));
+  loadOrders();
+}
+
+let allOrders = [];
+function loadOrders() {
+  const list = document.getElementById('ordersList');
+  const shown = allOrders.filter(o => filter === 'all' || o.status === 'new');
+  if (!shown.length) { list.innerHTML = '<p class="notice">Abhi koi order nahi hai.</p>'; return; }
+  list.innerHTML = '';
+  shown.forEach(o => {
+    const div = document.createElement('div');
+    div.className = 'order-card ' + o.status;
+    const time = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '—';
+    div.innerHTML = `
+      <div class="order-head">
+        <span class="big-table">Table ${o.tableNo}</span>
+        <span class="status">${o.status.toUpperCase()}</span>
+        <span>${time}</span>
+      </div>
+      <div>${o.customerName ? 'Customer: ' + o.customerName + '<br>' : ''}</div>
+      <div>${o.items.map(i => `${i.name} × ${i.qty} — ₹${i.price * i.qty}`).join('<br>')}</div>
+      <div class="total">Total: ₹${o.total}</div>
+      <div class="order-actions">
+        <button onclick="updateStatus('${o.id}','preparing')">Preparing</button>
+        <button onclick="updateStatus('${o.id}','served')">Served ✅</button>
+        <button onclick="updateStatus('${o.id}','done')">Done</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+async function updateStatus(id, status) {
+  await db.collection('orders').doc(id).update({ status });
+}
+
+// Live listener - naya order aate hi list update
+db.collection('orders').orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
+  allOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (!firstLoad && allOrders.length > seenCount && document.getElementById('soundToggle').checked) {
+    document.getElementById('ding').play().catch(()=>{});
+    if (navigator.vibrate) navigator.vibrate(300);
+  }
+  seenCount = allOrders.length;
+  firstLoad = false;
+  loadOrders();
+}, err => {
+  document.getElementById('ordersList').innerHTML = '<p class="notice">Firebase error: ' + err.message + '<br>firebase-config.js check karo aur Firestore Database create karo.</p>';
+});
+</script>
+</body>
+</html>
